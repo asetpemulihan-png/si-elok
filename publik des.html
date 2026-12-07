@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Katalog Lelang — Kejaksaan Negeri Tanjung Jabung Timur</title>
+    <style>
+        * {margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;}
+        :root {
+            --biru-tua: #0f2b48;
+            --biru: #1e6bb8;
+            --emas: #d4aa00;
+            --hijau: #16a34a;
+            --merah: #dc2626;
+            --putih: #ffffff;
+            --abu-muda: #f3f4f6;
+            --abu: #d1d5db;
+            --bayangan: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        body {background: var(--abu-muda); padding: 1rem; max-width: 1100px; margin: 0 auto;}
+        
+        header {
+            background: linear-gradient(135deg, var(--biru-tua), var(--biru));
+            color: white; padding: 2rem; border-radius: 12px; text-align: center;
+            margin-bottom: 2rem;
+        }
+        header h1 {font-size: 1.6rem; margin-bottom: 0.5rem; color: white;}
+        header p {opacity: 0.9; font-size: 0.95rem;}
+        
+        .info-kartu {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem; margin-bottom: 2rem;
+        }
+        .kartu {
+            background: white; padding: 1.3rem; border-radius: 10px; box-shadow: var(--bayangan);
+        }
+        .kartu h3 {font-size: 1rem; margin-bottom: 0.7rem; color: var(--biru-tua); display: flex; align-items: center; gap: 0.5rem;}
+        .kartu p {font-size: 0.9rem; line-height: 1.6; color: #444; white-space: pre-line;}
+        
+        h2 {color: var(--biru-tua); margin-bottom: 1rem; font-size: 1.3rem;}
+        
+        .grid-barang {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.2rem; margin-bottom: 3rem;
+        }
+        .barang-kartu {
+            background: white; border-radius: 10px; overflow: hidden; box-shadow: var(--bayangan);
+            transition: transform 0.2s;
+        }
+        .barang-kartu:hover {transform: translateY(-3px);}
+        .barang-foto {
+            width: 100%; height: 180px; background: var(--abu-muda); display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+        }
+        .barang-foto img {width: 100%; height: 100%; object-fit: cover;}
+        .barang-foto .ikon {font-size: 3rem; opacity: 0.3;}
+        .barang-isi {padding: 1rem;}
+        .barang-lot {display: inline-block; background: var(--biru); color: white; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; margin-bottom: 0.5rem;}
+        .barang-nama {font-weight: 600; font-size: 1rem; margin-bottom: 0.4rem; color: var(--biru-tua);}
+        .barang-speck {font-size: 0.85rem; color: #666; margin-bottom: 0.7rem; line-height: 1.4;}
+        .barang-harga {font-size: 1rem; font-weight: 700; color: var(--hijau);}
+        .barang-harga small {font-weight: 400; font-size: 0.75rem; color: #888;}
+        
+        .kosong {text-align: center; padding: 3rem; color: #888; background: white; border-radius: 10px;}
+        
+        footer {text-align: center; margin-top: 3rem; padding: 1.5rem; color: #666; font-size: 0.8rem; border-top: 1px solid var(--abu);}
+        .link-admin {text-align: right; margin-bottom: 1rem; font-size: 0.8rem;}
+        .link-admin a {color: var(--biru); text-decoration: none;}
+        .link-admin a:hover {text-decoration: underline;}
+        
+        .pembaruan {font-size: 0.75rem; color: #999; text-align: right; margin-top: 0.5rem;}
+        
+        /* Form Penawaran */
+        .form-kartu {
+            background: white; padding: 2rem; border-radius: 10px; box-shadow: var(--bayangan);
+            max-width: 600px; margin: 3rem auto;
+        }
+        .form-kartu h2 {text-align: center; font-size: 1.2rem; margin-bottom: 0.5rem;}
+        .form-kartu p.deskripsi {text-align: center; color: #666; font-size: 0.9rem; margin-bottom: 1.5rem;}
+        label {display:block; margin-bottom:0.3rem; font-weight:500; font-size:0.9rem; color: var(--biru-tua);}
+        input, textarea {
+            width:100%; padding:0.7rem; border:1px solid var(--abu); border-radius:6px;
+            margin-bottom:1rem; font-size:0.95rem;
+        }
+        input:focus, textarea:focus {outline: none; border-color: var(--biru);}
+        .btn-wa {
+            background: #25D366; color: white; border: none; padding: 0.8rem 1.2rem;
+            border-radius: 6px; font-size: 1rem; cursor: pointer; width: 100%;
+            font-weight: 600; transition: opacity 0.2s;
+        }
+        .btn-wa:hover {opacity: 0.9;}
+        .catatan {font-size: 0.75rem; color: #888; text-align: center; margin-top: 0.8rem;}
+        
+        .sukses {display:none; background: #dcfce7; color: #166534; padding: 0.8rem; border-radius: 6px; margin-bottom: 1rem; text-align:center;}
+        .alert {display:none; background: #fee2e2; color: #991b1b; padding: 0.8rem; border-radius: 6px; margin-bottom: 1rem;}
+    </style>
+</head>
+<body>
+
+    <div class="link-admin">
+        <a href="admin.html">🔐 Masuk ke Panel Admin</a>
+    </div>
+
+    <header>
+        <h1>🏛️ Katalog Lelang Barang Rampakan Negara</h1>
+        <p>Kejaksaan Negeri Tanjung Jabung Timur</p>
+    </header>
+
+    <!-- INFORMASI JADWAL & LOKASI — OTOMATIS DARI ADMIN -->
+    <div class="info-kartu">
+        <div class="kartu">
+            <h3>📅 Jadwal Kegiatan</h3>
+            <p id="teksJadwal">Memuat informasi...</p>
+        </div>
+        <div class="kartu">
+            <h3>📍 Lokasi & Jam Kerja</h3>
+            <p id="teksLokasi">Memuat informasi...</p>
+        </div>
+    </div>
+
+    <!-- DAFTAR BARANG LELANG — OTOMATIS DARI ADMIN -->
+    <h2>📋 Daftar Barang Lelang</h2>
+    <div class="grid-barang" id="daftarBarang">
+        <div class="kosong">⏳ Memuat data barang...</div>
+    </div>
+
+    <div class="pembaruan" id="waktuPembaruan"></div>
+
+    <!-- FORM PENAWARAN DARI MASYARAKAT -->
+    <div class="form-kartu">
+        <h2>📝 Kirim Penawaran</h2>
+        <p class="deskripsi">Isi data di bawah, lalu kirim langsung via WhatsApp</p>
+        
+        <div class="sukses" id="pesanBerhasil">✅ Terima kasih! Penawaran sedang dialihkan ke WhatsApp...</div>
+        <div class="alert" id="pesanGagal">⚠️ Harap lengkapi semua kolom yang bertanda *</div>
+        
+        <div>
+            <label>Nama Lengkap *</label>
+            <input type="text" id="namaPengirim" placeholder="Nama sesuai KTP">
+        </div>
+        <div>
+            <label>NIK *</label>
+            <input type="text" id="nikPengirim" placeholder="16 digit NIK">
+        </div>
+        <div>
+            <label>Nomor Lot Barang *</label>
+            <input type="text" id="lotPengirim" placeholder="Contoh: L-001">
+        </div>
+        <div>
+            <label>Harga Penawaran (Rp) *</label>
+            <input type="number" id="hargaPengirim" placeholder="Contoh: 5000000">
+        </div>
+        <div>
+            <label>Tanggal Melihat Barang *</label>
+            <input type="date" id="tglLihatPengirim">
+        </div>
+        <div>
+            <label>No. WhatsApp / Telepon</label>
+            <input type="text" id="waPengirim" placeholder="08xx-xxxx-xxxx">
+        </div>
+        <div>
+            <label>Alamat Lengkap</label>
+            <textarea id="alamatPengirim" rows="2" placeholder="Alamat tempat tinggal"></textarea>
+        </div>
+        
+        <button class="btn-wa" onclick="kirimPenawaranKeWA()">💬 Kirim Penawaran via WhatsApp</button>
+        <p class="catatan">Data akan dikirim ke WhatsApp Kejaksaan Negeri Tanjung Jabung Timur</p>
+    </div>
+
+    <footer>
+        <p>© 2026 Kejaksaan Negeri Tanjung Jabung Timur — Semua Hak Dilindungi</p>
+    </footer>
+
+<script>
+// === MEMBACA DATA LANGSUNG DARI LOCALSTORAGE — SINKRON DENGAN ADMIN ===
+
+function muatInfoLelang() {
+    const info = JSON.parse(localStorage.getItem('infoLelang')) || {
+        jadwal: 'Pengumuman: —  |  Masa Penawaran: —  |  Pengumuman Pemenang: —',
+        lokasi: 'Gudang Barang Bukti Kejaksaan Negeri Tanjung Jabung Timur — Jam Kerja: 08.00–15.00 WIB'
+    };
+    document.getElementById('teksJadwal').textContent = info.jadwal;
+    document.getElementById('teksLokasi').textContent = info.lokasi;
+}
+
+function muatDaftarBarang() {
+    const barang = JSON.parse(localStorage.getItem('daftarBarang')) || [];
+    const wadah = document.getElementById('daftarBarang');
+    
+    if (barang.length === 0) {
+        wadah.innerHTML = `
+            <div class="kosong">
+                😔 Belum ada barang yang ditampilkan.<br>
+                Silakan cek kembali dalam waktu dekat.
+            </div>
+        `;
+        document.getElementById('waktuPembaruan').textContent = '';
+        return;
+    }
+    
+    wadah.innerHTML = '';
+    barang.forEach(item => {
+        let fotoHtml = '<div class="ikon">📷</div>';
+        if (item.foto && item.foto.length > 0) {
+            fotoHtml = `<img src="${item.foto[0]}" alt="${item.nama}">`;
+        }
+        
+        wadah.innerHTML += `
+            <div class="barang-kartu">
+                <div class="barang-foto">${fotoHtml}</div>
+                <div class="barang-isi">
+                    <span class="barang-lot">No. Lot: ${item.id}</span>
+                    <div class="barang-nama">${item.nama}</div>
+                    <div class="barang-speck">${item.spesifikasi || '—'}</div>
+                    <div class="barang-harga">
+                        <small>Nilai Limit:</small><br>
+                        Rp ${item.limit.toLocaleString('id-ID')}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    document.getElementById('waktuPembaruan').textContent = 
+        `Terakhir diperbarui: ${new Date().toLocaleString('id-ID')}`;
+}
+
+// === FUNGSI KIRIM PENAWARAN KE WHATSAPP ===
+function kirimPenawaranKeWA() {
+    // Ambil nilai dari form
+    const nama = document.getElementById('namaPengirim').value.trim();
+    const nik = document.getElementById('nikPengirim').value.trim();
+    const nomorLot = document.getElementById('lotPengirim').value.trim();
+    const harga = document.getElementById('hargaPengirim').value;
+    const tglLihat = document.getElementById('tglLihatPengirim').value;
+    const wa = document.getElementById('waPengirim').value.trim();
+    const alamat = document.getElementById('alamatPengirim').value.trim();
+    
+    // Validasi kolom wajib
+    if (!nama || !nik || !nomorLot || !harga || !tglLihat) {
+        document.getElementById('pesanGagal').style.display = 'block';
+        document.getElementById('pesanBerhasil').style.display = 'none';
+        setTimeout(() => document.getElementById('pesanGagal').style.display = 'none', 3000);
+        return;
+    }
+    
+    // Format pesan WhatsApp yang rapi
+    const pesan = `
+📋 PENAWARAN LELANG BARANG RAMPAKAN NEGARA
+🏛️ Kejaksaan Negeri Tanjung Jabung Timur
+
+━━━━━━━━━━━━━━━━━━━━━━
+👤 DATA PENAWAR
+━━━━━━━━━━━━━━━━━━━━━━
+Nama Lengkap : ${nama}
+NIK          : ${nik}
+Alamat       : ${alamat || '-'}
+No. WhatsApp : ${wa || '-'}
+
+━━━━━━━━━━━━━━━━━━━━━━
+💰 DETAIL PENAWARAN
+━━━━━━━━━━━━━━━━━━━━━━
+Nomor Lot    : ${nomorLot}
+Harga Tawar  : Rp ${parseInt(harga).toLocaleString('id-ID')}
+Tgl Lihat Brg: ${tglLihat}
+Waktu Kirim  : ${new Date().toLocaleString('id-ID')}
+
+━━━━━━━━━━━━━━━━━━━━━━
+⚠️ Dokumen ini dikirim dari Katalog Lelang Online
+        `.trim();
+        
+    // === SIMPAN JUGA KE PENAWARAN DI LOCALSTORAGE — TIDAK AKAN HILANG LAGI ===
+    const penawaran = JSON.parse(localStorage.getItem('penawaran')) || [];
+    penawaran.unshift({
+        id: Date.now(),
+        nama: nama,
+        nik: nik,
+        alamat: alamat,
+        telepon: wa,
+        nomorLot: nomorLot,
+        harga: parseInt(harga),
+        tglLihat: tglLihat,
+        waktu: new Date().toLocaleString('id-ID')
+    });
+    localStorage.setItem('penawaran', JSON.stringify(penawaran));
+    
+    // ⚠️ GANTI NOMOR DI BAWAH DENGAN NOMOR WA TUJUAN KEJAKSAAN
+    const nomorWA = '6289524746842'; // ← GANTI NOMOR INI
+    
+    // Encode pesan dan buka WhatsApp
+    const urlWA = `https://wa.me/${nomorWA}?text=${encodeURIComponent(pesan)}`;
+    
+    document.getElementById('pesanBerhasil').style.display = 'block';
+    document.getElementById('pesanGagal').style.display = 'none';
+    
+    // Buka tab baru WhatsApp, lalu bersihkan form
+    setTimeout(() => {
+        window.open(urlWA, '_blank');
+        document.getElementById('namaPengirim').value = '';
+        document.getElementById('nikPengirim').value = '';
+        document.getElementById('lotPengirim').value = '';
+        document.getElementById('hargaPengirim').value = '';
+        document.getElementById('tglLihatPengirim').value = '';
+        document.getElementById('waPengirim').value = '';
+        document.getElementById('alamatPengirim').value = '';
+        document.getElementById('pesanBerhasil').style.display = 'none';
+    }, 800);
+}
+
+// === OTOMATIS MEMUAT SAAT HALAMAN DIBUKA ===
+muatInfoLelang();
+muatDaftarBarang();
+
+// === CEK PEMBARUAN OTOMATIS ===
+window.addEventListener('storage', function(e) {
+    if (e.key === 'daftarBarang' || e.key === 'infoLelang') {
+        muatInfoLelang();
+        muatDaftarBarang();
+    }
+});
+</script>
+
+</body>
+</html>
